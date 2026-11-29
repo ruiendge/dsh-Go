@@ -1,0 +1,50 @@
++++ b/app/lib/ui/common/plausible_top_inset.dart
+@@ -0,0 +1,48 @@
++// 窗口从小窗（自由窗口）恢复成全屏后，Android 有时仍把小窗时的顶部内边距交给
++// Flutter：顶距大到不合理，所有页面整体下移，切会话、转屏都不恢复（#1526）。
++//
++// 状态栏再高也占不到窗口高度的 12%；超过这个数的顶距只能是窗口切换留下的旧值，
++// 这时沿用全屏下最近一次正常的顶距。只修正 padding/viewPadding 的 top，
++// 尺寸、键盘和其它 insets 一概不动。
++
++import 'package:flutter/widgets.dart';
++
++class PlausibleTopInset extends StatefulWidget {
++  const PlausibleTopInset({super.key, required this.child});
++
++  final Widget child;
++
++  /// 顶距最多占窗口高度的这个比例。
++  static const maxShare = 0.12;
++
++  /// 矮于这个高度的窗口是浮窗，顶距本来就是 0，既不记录也不判断。
++  static const fullscreenMinHeight = 480.0;
++
++  @override
++  State<PlausibleTopInset> createState() => _PlausibleTopInsetState();
++}
++
++class _PlausibleTopInsetState extends State<PlausibleTopInset> {
++  /// 全屏窗口最近一次报出的正常顶距。
++  double? _lastGood;
++
++  @override
++  Widget build(BuildContext context) {
++    final media = MediaQuery.of(context);
++    if (media.size.height < PlausibleTopInset.fullscreenMinHeight) return widget.child;
++    final top = media.padding.top;
++    if (top <= media.size.height * PlausibleTopInset.maxShare) {
++      _lastGood = top;
++      return widget.child;
++    }
++    final good = _lastGood;
++    if (good == null) return widget.child;
++    return MediaQuery(
++      data: media.copyWith(
++        padding: media.padding.copyWith(top: good),
++        viewPadding: media.viewPadding.copyWith(top: good),
++      ),
++      child: widget.child,
++    );
++  }
++}
