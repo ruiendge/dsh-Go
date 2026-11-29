@@ -1,0 +1,31 @@
+diff --git a/app/lib/app.dart b/app/lib/app.dart
+index 166f944..00bab04 100644
+--- a/app/lib/app.dart
++++ b/app/lib/app.dart
+@@ -25,6 +25,7 @@ import 'state/tile_style_state.dart';
+ import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
+ import 'ui/chat/run_info.dart' show runActivityProvider;
+ import 'ui/common/keyboard_motion.dart';
++import 'ui/common/plausible_top_inset.dart';
+ import 'ui/common/side_insets.dart';
+ import 'ui/fx/bot_avatar/bot_avatar.dart' show BotAvatar;
+ import 'ui/launch/launch_overlay.dart';
+@@ -274,9 +275,11 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
+                 fit: StackFit.expand,
+                 children: [
+                   LaunchUnder(
+-                    child: Platform.operatingSystem == 'ohos'
+-                        ? EasedKeyboardInset(child: MirroredSideInsets(child: child!))
+-                        : MirroredSideInsets(child: child!),
++                    child: PlausibleTopInset(
++                      child: Platform.operatingSystem == 'ohos'
++                          ? EasedKeyboardInset(child: MirroredSideInsets(child: child!))
++                          : MirroredSideInsets(child: child!),
++                    ),
+                   ),
+                   const LaunchLayer(),
+                 ],
+diff --git a/app/lib/ui/common/plausible_top_inset.dart b/app/lib/ui/common/plausible_top_inset.dart
+new file mode 100644
+index 0000000..88d52c9
+--- /dev/null
